@@ -1,0 +1,10 @@
+{
+  "name": "sol-lp-guard",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Solana Concentrated Liquidity (CLMM) IL Backtester & Risk Terminal powered by CoinGecko Onchain API & Solana Mainnet RPC",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT"
+}

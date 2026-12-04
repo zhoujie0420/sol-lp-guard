@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolLP Guard — Solana CLMM IL Backtester &amp; Risk Terminal</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="sol-badge">◎</div>
+        <div>
+          <h1>SolLP Guard</h1>
+          <p class="subtitle">Solana CLMM Impermanent Loss Backtester &amp; Risk Terminal · CoinGecko Onchain × Solana RPC</p>
+        </div>
+      </div>
+
+      <div class="top-status">
+        <span id="rpc-pill" class="pill pill-cached">Solana Mainnet RPC: Syncing...</span>
+        <span id="gt-pill" class="pill pill-cached">CoinGecko Onchain: Snapshot</span>
+        <button id="btn-sync" class="btn-ghost">↻ Sync Live Pools</button>
+      </div>
+    </header>
+
+    <!-- Primary Position Risk KPI Strip -->
+    <section class="kpi-strip">
+      <div class="card kpi kpi-emerald">
+        <span class="kpi-lbl">Projected 30d Fees &amp; APR</span>
+        <strong id="kpi-fees" class="kpi-val">$0</strong>
+        <span id="kpi-apr" class="kpi-sub">0% APR · 1.0x efficiency</span>
+      </div>
+      <div class="card kpi kpi-crimson">
+        <span class="kpi-lbl">Impermanent Loss vs HODL</span>
+        <strong id="kpi-il" class="kpi-val">$0</strong>
+        <span id="kpi-il-pct" class="kpi-sub">0.00% vs HODL</span>
+      </div>
+      <div class="card kpi kpi-blue">
+        <span class="kpi-lbl">LP Net Advantage vs HODL</span>
+        <strong id="kpi-net" class="kpi-val">+$0</strong>
+        <span id="kpi-total" class="kpi-sub">LP: $10,000 vs HODL: $10,000</span>
+      </div>
+      <div class="card kpi kpi-amber">
+        <span class="kpi-lbl">Out-of-Range Risk Score</span>
+        <strong id="kpi-risk" class="kpi-val">18 / 100</strong>
+        <span id="kpi-status" class="kpi-sub">EARNING_FEES · Active Band</span>
+      </div>
+    </section>
+
+    <!-- Main Analytical Grid -->
+    <main class="main-grid">
+      <!-- Left: Controls + Payoff Curve Canvas -->
+      <section class="left-col">
+        <div class="card controls-card">
+          <div class="panel-head">
+            <div>
+              <h2>Concentrated Liquidity Position Parameters</h2>
+              <p class="hint">Select a live CoinGecko Onchain Solana pool, tune tick range width, and stress-test spot price shocks.</p>
+            </div>
+            <div class="preset-group">
+              <button class="btn-preset" data-preset="narrow">Narrow (-8% / +10%)</button>
+              <button class="btn-preset active" data-preset="balanced">Balanced (-15% / +25%)</button>
+              <button class="btn-preset" data-preset="wide">Wide (-35% / +65%)</button>
+            </div>
+          </div>
+
+          <div class="inputs-grid">
+            <label>
+              Solana Pool (GeckoTerminal + Presets)
+              <select id="sel-pool"></select>
+            </label>
+            <label>
+              Deposit Capital (USD)
+              <input id="in-deposit" type="number" min="100" step="500" value="10000" />
+            </label>
+            <label>
+              Fee Tier (bps)
+              <select id="sel-fee">
+                <option value="1">1 bps (0.01%)</option>
+                <option value="4">4 bps (0.04%)</option>
+                <option value="20">20 bps (0.20%)</option>
+                <option value="25" selected>25 bps (0.25%)</option>
+                <option value="30">30 bps (0.30%)</option>
+                <option value="100">100 bps (1.00%)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="sliders-grid">
+            <label>
+              Lower Tick Bound: <strong id="lbl-low">-15%</strong>
+              <input id="in-low" type="range" min="-60" max="-3" step="1" value="-15" />
+            </label>
+            <label>
+              Upper Tick Bound: <strong id="lbl-high">+25%</strong>
+              <input id="in-high" type="range" min="5" max="150" step="1" value="25" />
+            </label>
+            <label>
+              Simulated Spot Price Shock: <strong id="lbl-shock">0%</strong>
+              <input id="in-shock" type="range" min="-60" max="120" step="5" value="0" />
+            </label>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="panel-head">
+            <div>
+              <h2>CLMM Net Portfolio Value vs. HODL (-60% to +120% Shock)</h2>
+              <p class="hint">Green band shows active fee-earning range; vertical amber line tracks simulated spot shock.</p>
+            </div>
+            <div class="legend">
+              <span><i class="dot dot-emerald"></i> CLMM Total Value (LP + 30d Fees)</span>
+              <span><i class="dot dot-violet"></i> Pure HODL Benchmark</span>
+              <span><i class="dot dot-amber"></i> Simulated Spot Shock</span>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="payoff-canvas" width="760" height="310"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Rebalance Protocol + CoinGecko Onchain Pools + Brief -->
+      <aside class="right-col">
+        <div class="card">
+          <div class="panel-head-sm">
+            <h3>⚡ Rebalance &amp; Risk Protocol</h3>
+            <span id="badge-status" class="status-badge EARNING_FEES">EARNING_FEES</span>
+          </div>
+          <ul id="action-list" class="action-list"></ul>
+        </div>
+
+        <div class="card">
+          <div class="panel-head-sm">
+            <h3>🌊 Solana Onchain Pools (CoinGecko)</h3>
+            <span id="solana-prio-fee" class="hint-mono">Priority Fee: —</span>
+          </div>
+          <div id="pools-mini-list" class="pools-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="panel-head-sm">
+            <h3>📋 LP Risk Playbook (Markdown)</h3>
+            <button id="btn-copy-plan" class="btn-emerald-sm">Copy Brief</button>
+          </div>
+          <pre id="plan-pre" class="plan-pre"></pre>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
